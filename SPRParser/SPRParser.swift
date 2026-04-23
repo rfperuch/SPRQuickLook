@@ -35,21 +35,23 @@ public enum SPRParser {
     public static func parse(data: Data) -> [SPRFrame] {
         let buf = [UInt8](data)
         let len = buf.count
-        
-        guard len >= 6, buf[0] == 0x53, buf[1] == 0x50 else { // "SP"
+
+        guard len >= 8, buf[0] == 0x53, buf[1] == 0x50 else { // "SP"
             return []
         }
-        
+
         var off = 2
         let verMinor = buf[off]; off += 1
         let verMajor = buf[off]; off += 1
-        
+
         let useRLE = (verMajor > 2) || (verMajor == 2 && verMinor >= 1)
         let hasPalette = (verMajor >= 1)
-        
+
+        guard off + 2 <= len else { return [] }
         let nIdx = readUInt16(buf, &off)
         var nRGBA: UInt16 = 0
         if verMajor >= 2 {
+            guard off + 2 <= len else { return [] }
             nRGBA = readUInt16(buf, &off)
         }
         
@@ -63,6 +65,7 @@ public enum SPRParser {
         
         // Parse indexed frames (skip data)
         for i in 0..<Int(nIdx) {
+            guard off + 4 <= len else { return [] }
             let w = readUInt16(buf, &off)
             let h = readUInt16(buf, &off)
             frameWidths[i] = w
@@ -82,6 +85,7 @@ public enum SPRParser {
         // Parse RGBA frames
         for i in 0..<Int(nRGBA) {
             let idx = Int(nIdx) + i
+            guard off + 4 <= len else { return [] }
             let w = readUInt16(buf, &off)
             let h = readUInt16(buf, &off)
             let npx = Int(w) * Int(h)
@@ -140,24 +144,20 @@ public enum SPRParser {
     }
     
     private static func rleDecode(_ buf: [UInt8], _ len: Int, _ off: inout Int, _ total: Int) -> [UInt8] {
-        var out = [UInt8]()
-        out.reserveCapacity(total)
-        
-        while out.count < total && off < len {
+        var out = [UInt8](repeating: 0, count: total)
+        var i = 0
+
+        while i < total && off < len {
             let b = buf[off]; off += 1
-            out.append(b)
-            
-            if b == 0 {
+            if b != 0 {
+                out[i] = b
+                i += 1
+            } else {
+                // 0x00 count: run of transparent (index-0) pixels.
+                // count == 0 is an escape for exactly 1 transparent pixel.
                 let count = off < len ? buf[off] : 0
                 off += 1
-                if count == 0 {
-                    out.append(0)
-                } else {
-                    // Repeat zero (count - 1) more times
-                    for _ in 0..<(Int(count) - 1) {
-                        out.append(0)
-                    }
-                }
+                i += count == 0 ? 1 : Int(count)
             }
         }
         return out
