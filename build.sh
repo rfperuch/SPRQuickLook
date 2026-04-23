@@ -55,6 +55,43 @@ echo ""
 echo "=== Architecture ==="
 lipo -info build/SPRQuickLook.app/Contents/MacOS/SPRQuickLook
 
+# ── Re-sign for Developer ID (inside-out, with timestamp and hardened runtime) ─
+# Xcode injects get-task-allow and skips --timestamp in local builds.
+# Re-signing with our own entitlements files removes get-task-allow and adds
+# the secure timestamp required for notarization.
+echo ""
+echo "=== Re-signing for Developer ID ==="
+
+APP="build/SPRQuickLook.app"
+SIGN_CERT="Developer ID Application"
+CODESIGN_FLAGS=(--force --timestamp --options runtime --sign "$SIGN_CERT")
+
+# 1. Frameworks (no entitlements)
+for fw in \
+  "$APP/Contents/PlugIns/QuickLookExtension.appex/Contents/Frameworks/SPRParser.framework" \
+  "$APP/Contents/PlugIns/ThumbnailExtension.appex/Contents/Frameworks/SPRParser.framework"
+do
+  codesign "${CODESIGN_FLAGS[@]}" "$fw"
+  echo "  signed: $(basename "$fw")"
+done
+
+# 2. Extensions (with their entitlements)
+codesign "${CODESIGN_FLAGS[@]}" \
+  --entitlements QuickLookExtension/QuickLookExtension.entitlements \
+  "$APP/Contents/PlugIns/QuickLookExtension.appex"
+echo "  signed: QuickLookExtension.appex"
+
+codesign "${CODESIGN_FLAGS[@]}" \
+  --entitlements ThumbnailExtension/ThumbnailExtension.entitlements \
+  "$APP/Contents/PlugIns/ThumbnailExtension.appex"
+echo "  signed: ThumbnailExtension.appex"
+
+# 3. Main app
+codesign "${CODESIGN_FLAGS[@]}" \
+  --entitlements SPRQuickLook/SPRQuickLook.entitlements \
+  "$APP"
+echo "  signed: SPRQuickLook.app"
+
 # ── Notarize ──────────────────────────────────────────────────────────────────
 echo ""
 echo "=== Notarization credentials ==="
