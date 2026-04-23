@@ -20,7 +20,7 @@ QuickLook preview and thumbnail generator for `.spr` files on macOS.
 
 ## Installation
 
-Download the latest release from the [Releases](../../releases) page, unzip, and move `SPRQuickLook.app` to `/Applications`.
+Download the latest release from the [Releases](https://github.com/rfperuch/SPRQuickLook/releases) page, unzip, and move `SPRQuickLook.app` to `/Applications`.
 
 Then open it once so macOS registers the extensions. After that, `.spr` files will show previews and thumbnails automatically in Finder.
 
@@ -31,7 +31,7 @@ Then open it once so macOS registers the extensions. After that, `.spr` files wi
 ### 1. Clone and open
 
 ```bash
-git clone https://github.com/your-username/SPRQuickLook.git
+git clone https://github.com/rfperuch/SPRQuickLook.git
 cd SPRQuickLook
 ```
 
