@@ -1,0 +1,4 @@
+framework module SPRParser {
+    header "SPRParser.h"
+    export *
+}
