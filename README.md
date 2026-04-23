@@ -60,7 +60,15 @@ Compiles in Release, copies the app to `build/`, and verifies signatures.
 
 ### 4. Distribution build (notarized)
 
-Requires a **Developer ID Application** certificate and an [app-specific password](https://appleid.apple.com).
+Requires a **Developer ID Application** certificate and an app-specific password.
+
+**Generating an app-specific password:**
+
+1. Go to [appleid.apple.com](https://appleid.apple.com) and sign in
+2. Under **Sign-In and Security**, click **App-Specific Passwords**
+3. Click **Generate an app-specific password**
+4. Enter a label (e.g. `notarytool`) and click **Create**
+5. Copy the password shown — it will only be displayed once
 
 ```bash
 ./build.sh --release
