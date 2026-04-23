@@ -63,11 +63,10 @@ Compiles in Release, copies the app to `build/`, and verifies signatures.
 Requires a **Developer ID Application** certificate and an [app-specific password](https://appleid.apple.com).
 
 ```bash
-APPLE_ID="you@example.com" \
-APPLE_PASSWORD="xxxx-xxxx-xxxx-xxxx" \
-TEAM_ID="YOUR_TEAM_ID" \
 ./build.sh --release
 ```
+
+You will be prompted for your Apple ID, Team ID, and app-specific password. The password input is hidden.
 
 This will:
 1. Compile a universal binary (arm64 + x86_64)

@@ -1,16 +1,7 @@
 #!/bin/bash
 # Usage:
-#   ./build.sh                        # development build (Apple Development cert)
-#   ./build.sh --release              # universal build + notarize + staple + zip
-#
-# For --release, set these env vars or pass as arguments:
-#   APPLE_ID       your Apple ID email
-#   APPLE_PASSWORD app-specific password (appleid.apple.com → App-Specific Passwords)
-#   TEAM_ID        your 10-char Team ID (found in developer.apple.com/account)
-#
-# Example:
-#   APPLE_ID="you@email.com" APPLE_PASSWORD="xxxx-xxxx-xxxx-xxxx" TEAM_ID="Q77ADBRADG" \
-#     ./build.sh --release
+#   ./build.sh           # development build (Apple Development cert)
+#   ./build.sh --release # universal build + notarize + staple + zip (prompts for credentials)
 
 set -e
 
@@ -60,9 +51,12 @@ echo "=== Architecture ==="
 lipo -info build/SPRQuickLook.app/Contents/MacOS/SPRQuickLook
 
 # ── Notarize ──────────────────────────────────────────────────────────────────
-: "${APPLE_ID:?APPLE_ID not set}"
-: "${APPLE_PASSWORD:?APPLE_PASSWORD not set}"
-: "${TEAM_ID:?TEAM_ID not set}"
+echo ""
+echo "=== Notarization credentials ==="
+read -r -p "Apple ID (email): " APPLE_ID
+read -r -p "Team ID: " TEAM_ID
+read -r -s -p "App-specific password: " APPLE_PASSWORD
+echo ""
 
 echo ""
 echo "=== Notarizing ==="
